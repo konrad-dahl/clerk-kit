@@ -1,6 +1,7 @@
 import {
   AuthError,
   authMode,
+  azpAllowed,
   clerkReachable,
   frontendApiFromPublishableKey,
   localKeys,
@@ -8,11 +9,31 @@ import {
   remoteKeys,
   resolveAppUser,
   verifySessionToken
-} from "../chunk-YBW56AFW.js";
+} from "../chunk-VOLSG3IU.js";
 
 // src/next/index.ts
 import { auth, clerkMiddleware, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+function createClerkProxy(options = {}) {
+  const env = options.env ?? process.env;
+  let cached;
+  const config = () => cached ??= readConfig(env);
+  let inner;
+  const middleware = (request, event) => {
+    if (!inner) inner = config().mode === "demo" ? () => NextResponse.next() : clerkMiddleware();
+    return inner(request, event);
+  };
+  function withMiddleware(handler) {
+    let wrapped;
+    return (request, event) => {
+      if (!wrapped) {
+        wrapped = config().mode === "demo" ? handler : clerkMiddleware((_auth, clerkRequest, clerkEvent) => handler(clerkRequest, clerkEvent));
+      }
+      return wrapped(request, event);
+    };
+  }
+  return { middleware, withMiddleware };
+}
 function validateAuthConfig(env = process.env) {
   return readConfig(env);
 }
@@ -32,8 +53,13 @@ function createClerkAuth(options) {
   }
   async function getAppUser(headers) {
     if (config().mode === "demo") return options.demo ? options.demo.resolve(headers ?? new Headers()) : null;
-    const { userId } = await auth();
+    const { userId, sessionClaims } = await auth();
     if (!userId) return null;
+    const azp = typeof sessionClaims?.azp === "string" ? sessionClaims.azp : null;
+    if (!azpAllowed(azp, config().allowedOrigins)) {
+      log("refused", { reason: "azp" });
+      return null;
+    }
     const result = await resolveAppUser(userId, profile, options.store);
     if (result.kind === "refused") {
       log("refused", { reason: result.reason });
@@ -46,27 +72,7 @@ function createClerkAuth(options) {
     if (!user) throw new AuthError("unauthenticated");
     return user;
   }
-  let inner;
-  const middleware = (request, event) => {
-    if (!inner) {
-      const current = config();
-      inner = current.mode === "demo" ? () => NextResponse.next() : clerkMiddleware(current.allowedOrigins.length > 0 ? { authorizedParties: current.allowedOrigins } : {});
-    }
-    return inner(request, event);
-  };
-  function withMiddleware(handler) {
-    let wrapped;
-    return (request, event) => {
-      if (!wrapped) {
-        const current = config();
-        wrapped = current.mode === "demo" ? handler : clerkMiddleware(
-          (_auth, clerkRequest, clerkEvent) => handler(clerkRequest, clerkEvent),
-          current.allowedOrigins.length > 0 ? { authorizedParties: current.allowedOrigins } : {}
-        );
-      }
-      return wrapped(request, event);
-    };
-  }
+  const proxy = createClerkProxy({ env });
   async function health() {
     const current = config();
     if (current.mode === "demo" || !current.frontendApi) return { ok: true, ms: 0, mode: current.mode };
@@ -78,16 +84,18 @@ function createClerkAuth(options) {
     },
     getAppUser,
     requireAppUser,
-    middleware,
-    withMiddleware,
+    middleware: proxy.middleware,
+    withMiddleware: proxy.withMiddleware,
     health
   };
 }
 export {
   AuthError,
   authMode,
+  azpAllowed,
   clerkReachable,
   createClerkAuth,
+  createClerkProxy,
   frontendApiFromPublishableKey,
   localKeys,
   readConfig,

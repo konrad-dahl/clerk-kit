@@ -68,8 +68,13 @@ export async function verifySessionToken(token: string, options: VerifyOptions):
 
   if (typeof payload.sub !== "string" || payload.sub === "") throw new AuthError("malformed");
   const azp = typeof payload.azp === "string" ? payload.azp : null;
-  if (azp && options.allowedOrigins.length > 0 && !options.allowedOrigins.includes(azp)) throw new AuthError("azp");
+  if (!azpAllowed(azp, options.allowedOrigins)) throw new AuthError("azp");
   if (payload.sts === "pending") throw new AuthError("pending");
 
   return { sub: payload.sub, sid: typeof payload.sid === "string" ? payload.sid : null, azp, claims: payload };
+}
+
+/** Contract section 2, step 4: a token without `azp` passes; one with it must name an allowed origin. An empty list skips the check. */
+export function azpAllowed(azp: string | null | undefined, allowedOrigins: string[]): boolean {
+  return !azp || allowedOrigins.length === 0 || allowedOrigins.includes(azp);
 }

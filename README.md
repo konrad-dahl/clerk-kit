@@ -10,13 +10,13 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 |---|---|---|
 | `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
 | `@konrad-dahl/clerk-kit/next` | Next.js 15.2 or newer with `@clerk/nextjs` 7: `createClerkAuth`, the proxy (alone, or wrapped around your own middleware), `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
-| `react` | a Vite or React front end: the provider, a hook for the signed-in app user, a fetch that carries the session token | next release |
+| `@konrad-dahl/clerk-kit/react` | a Vite or React front end with `@clerk/react` 6: `AppAuthProvider`, `useAppAuth` for the signed-in app user, a fetch that carries the session token | ready |
 | `aspnet` | an ASP.NET Core API: bearer validation against the instance key set and the same mapping | next release |
 
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.2.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.3.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -37,12 +37,12 @@ export const appAuth = createClerkAuth<User>({ store });
 ```
 
 ```ts
-// src/proxy.ts
-import { appAuth } from "./lib/auth";
-export default appAuth.middleware;
+// src/proxy.ts (middleware.ts before Next 16)
+import { createClerkProxy } from "@konrad-dahl/clerk-kit/next";
+export default createClerkProxy().middleware;
 ```
 
-A project with its own middleware (an i18n proxy, a role gate) wraps it instead: `export default appAuth.withMiddleware(async (request) => { ... })`. The handler runs after Clerk has read the session, and the matcher must include the API routes that call `getAppUser`.
+`createClerkProxy` needs no store, so the proxy file never imports your database. That matters with Next 15, where the middleware runs on the Edge runtime. A project with its own middleware (an i18n proxy, a role gate) wraps it: `export default createClerkProxy().withMiddleware(async (request) => { ... })`. The handler runs after Clerk has read the session, and the matcher must include the API routes that call `getAppUser`.
 
 ```ts
 // src/instrumentation.ts: a production process with a missing secret stops at start
@@ -57,6 +57,23 @@ export async function register() {
 In a route or a page, `await appAuth.getAppUser()` returns your user or `null`, and `requireAppUser()` throws `AuthError("unauthenticated")`. `appAuth.health()` reports whether Clerk's key set is reachable from the process; expose it where you watch your services.
 
 A person who already has an account, and signs in with Clerk for the first time with the same verified email address, keeps that account: the store's `linkClerkId` stores the Clerk id on the existing row. An unverified address never links or creates anything.
+
+## Use it in a React front end
+
+```tsx
+// main.tsx
+import { AppAuthProvider } from "@konrad-dahl/clerk-kit/react";
+
+<AppAuthProvider
+  publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
+  mode={import.meta.env.VITE_AUTH_MODE}
+  meUrl="/api/users/me"
+>
+  <App />
+</AppAuthProvider>
+```
+
+`useAppAuth<User>()` returns `{ status, user, authFetch, refresh, signOut, isDemo }`. `user` is whatever your `meUrl` route answers with, so the rest of the app only ever sees its own user. `authFetch` is a `fetch` that sends the session token as a Bearer header; use it for every call to your API. `SignIn`, `SignUp`, `SignInButton` and `UserButton` are Clerk's own components, re-exported.
 
 ## Configuration
 
@@ -81,4 +98,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.2.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.3.0`); a project pins the tag it uses.

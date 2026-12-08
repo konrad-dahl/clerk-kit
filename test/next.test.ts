@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest, type NextFetchEvent } from "next/server";
-import { AuthError, createClerkAuth, type AppUserStore } from "../src/next/index.js";
+import { AuthError, createClerkAuth, createClerkProxy, type AppUserStore } from "../src/next/index.js";
 
 interface User {
   id: string;
@@ -55,5 +55,20 @@ describe("the Next adapter in demo mode", () => {
   it("is lazy: a bad configuration fails on first use and not when the adapter is created", async () => {
     const broken = createClerkAuth<User>({ store: neverUsed, env: { AUTH_MODE: "nonsense" } });
     await expect(broken.getAppUser()).rejects.toMatchObject({ code: "config" });
+  });
+});
+
+describe("the proxy on its own (no store, so the Edge runtime can import it)", () => {
+  const proxy = createClerkProxy({ env: { AUTH_MODE: "demo" } });
+
+  it("passes a request through in demo mode", async () => {
+    const response = await proxy.middleware(new NextRequest("http://localhost/en"), {} as NextFetchEvent);
+    expect((response as Response).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("runs the project's handler on its own in demo mode", async () => {
+    const wrapped = proxy.withMiddleware(() => new Response("mine", { status: 202 }));
+    const response = (await wrapped(new NextRequest("http://localhost/en/admin"), {} as NextFetchEvent)) as Response;
+    expect(response.status).toBe(202);
   });
 });

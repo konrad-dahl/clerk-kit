@@ -12,7 +12,11 @@ var AuthError = class extends Error {
 function frontendApiFromPublishableKey(publishableKey) {
   const match = /^pk_(?:test|live)_(.+)$/.exec(publishableKey.trim());
   if (!match || !match[1]) throw new AuthError("config", "the Clerk publishable key has an unknown shape");
-  const host = Buffer.from(match[1], "base64").toString("utf8").replace(/\$+$/, "");
+  let host = "";
+  try {
+    host = atob(match[1]).replace(/\$+$/, "");
+  } catch {
+  }
   if (!host || /[^a-z0-9.\-]/i.test(host)) throw new AuthError("config", "the Clerk publishable key does not decode to a host");
   return `https://${host}`;
 }
@@ -109,9 +113,12 @@ async function verifySessionToken(token, options) {
   }
   if (typeof payload.sub !== "string" || payload.sub === "") throw new AuthError("malformed");
   const azp = typeof payload.azp === "string" ? payload.azp : null;
-  if (azp && options.allowedOrigins.length > 0 && !options.allowedOrigins.includes(azp)) throw new AuthError("azp");
+  if (!azpAllowed(azp, options.allowedOrigins)) throw new AuthError("azp");
   if (payload.sts === "pending") throw new AuthError("pending");
   return { sub: payload.sub, sid: typeof payload.sid === "string" ? payload.sid : null, azp, claims: payload };
+}
+function azpAllowed(azp, allowedOrigins) {
+  return !azp || allowedOrigins.length === 0 || allowedOrigins.includes(azp);
 }
 
 // src/core/canary.ts
@@ -145,5 +152,6 @@ export {
   remoteKeys,
   localKeys,
   verifySessionToken,
+  azpAllowed,
   clerkReachable
 };

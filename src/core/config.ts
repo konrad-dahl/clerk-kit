@@ -15,7 +15,13 @@ export interface ClerkConfig {
 export function frontendApiFromPublishableKey(publishableKey: string): string {
   const match = /^pk_(?:test|live)_(.+)$/.exec(publishableKey.trim());
   if (!match || !match[1]) throw new AuthError("config", "the Clerk publishable key has an unknown shape");
-  const host = Buffer.from(match[1], "base64").toString("utf8").replace(/\$+$/, "");
+  // atob exists on every runtime the kit runs on, the Edge runtime included; Buffer does not.
+  let host = "";
+  try {
+    host = atob(match[1]).replace(/\$+$/, "");
+  } catch {
+    // an invalid base64 string is the same failure as a string that decodes to no host
+  }
   if (!host || /[^a-z0-9.\-]/i.test(host)) throw new AuthError("config", "the Clerk publishable key does not decode to a host");
   return `https://${host}`;
 }

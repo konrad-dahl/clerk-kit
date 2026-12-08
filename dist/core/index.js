@@ -1,6 +1,7 @@
 import {
   AuthError,
   authMode,
+  azpAllowed,
   clerkReachable,
   frontendApiFromPublishableKey,
   localKeys,
@@ -8,10 +9,11 @@ import {
   remoteKeys,
   resolveAppUser,
   verifySessionToken
-} from "../chunk-YBW56AFW.js";
+} from "../chunk-VOLSG3IU.js";
 export {
   AuthError,
   authMode,
+  azpAllowed,
   clerkReachable,
   frontendApiFromPublishableKey,
   localKeys,

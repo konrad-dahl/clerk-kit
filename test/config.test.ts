@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authMode, clerkReachable, frontendApiFromPublishableKey, readConfig } from "../src/core/index.js";
+import { authMode, azpAllowed, clerkReachable, frontendApiFromPublishableKey, readConfig } from "../src/core/index.js";
 
 const host = "example-12.clerk.accounts.dev";
 const key = `pk_test_${Buffer.from(`${host}$`).toString("base64")}`;
@@ -67,5 +67,23 @@ describe("contract section 7: reachability", () => {
     expect(await clerkReachable(`https://${host}`, 1000, async () => jsonResponse({}, 503))).toMatchObject({ ok: false, error: "HTTP 503" });
     expect(await clerkReachable(`https://${host}`, 1000, async () => jsonResponse({ keys: [] }))).toMatchObject({ ok: false, error: "the key set is empty" });
     expect((await clerkReachable(`https://${host}`, 1000, async () => { throw new TypeError("fetch failed"); })).ok).toBe(false);
+  });
+});
+
+describe("contract section 2, step 4: the azp rule the Next adapter applies itself", () => {
+  const allowed = ["http://localhost:3192"];
+
+  it("lets a token without azp pass", () => {
+    expect(azpAllowed(null, allowed)).toBe(true);
+    expect(azpAllowed(undefined, allowed)).toBe(true);
+  });
+
+  it("lets an allowed origin pass and stops any other", () => {
+    expect(azpAllowed("http://localhost:3192", allowed)).toBe(true);
+    expect(azpAllowed("https://other.example.com", allowed)).toBe(false);
+  });
+
+  it("skips the check when no origin is listed", () => {
+    expect(azpAllowed("https://anything.example.com", [])).toBe(true);
   });
 });

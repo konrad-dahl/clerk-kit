@@ -88,6 +88,8 @@ declare function remoteKeys(frontendApi: string): JWTVerifyGetKey;
 declare function localKeys(jwks: JSONWebKeySet): JWTVerifyGetKey;
 /** Contract section 2. Throws AuthError with the code of the first failed step. */
 declare function verifySessionToken(token: string, options: VerifyOptions): Promise<VerifiedSession>;
+/** Contract section 2, step 4: a token without `azp` passes; one with it must name an allowed origin. An empty list skips the check. */
+declare function azpAllowed(azp: string | null | undefined, allowedOrigins: string[]): boolean;
 
 interface Reachability {
     ok: boolean;
@@ -101,5 +103,5 @@ interface Reachability {
  */
 declare function clerkReachable(frontendApi: string, timeoutMs?: number, fetchImpl?: typeof fetch): Promise<Reachability>;
 
-export { AuthError, authMode, clerkReachable, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken };
+export { AuthError, authMode, azpAllowed, clerkReachable, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken };
 export type { AppUserStore, AuthErrorCode, AuthMode, ClerkConfig, ClerkProfile, NewAppUser, Reachability, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via };
