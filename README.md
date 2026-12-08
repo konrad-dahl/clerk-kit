@@ -1,5 +1,82 @@
 # clerk-kit
 
-One way to sign in with Clerk across my projects: the same session check, the same link between a Clerk user and the app's own user row, the same sign-out and demo mode in every runtime.
+One way to sign in with Clerk across my projects: the same session check, the same link between a Clerk user and the app's own user row, the same sign-out and demo mode in every runtime. A project adopts it by writing its user store and nothing else; the rest of its code only ever sees its own user.
 
-Work in progress.
+The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Every implementation here is tested against the same vectors in `contract/`, so two runtimes that pass them behave the same way.
+
+## What is in it
+
+| Part | For | State |
+|---|---|---|
+| `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
+| `@konrad-dahl/clerk-kit/next` | Next.js 16 with `@clerk/nextjs` 7: `createClerkAuth`, the proxy, `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
+| `react` | a Vite or React front end: the provider, a hook for the signed-in app user, a fetch that carries the session token | next release |
+| `aspnet` | an ASP.NET Core API: bearer validation against the instance key set and the same mapping | next release |
+
+## Use it in a Next.js project
+
+```bash
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.1.0
+```
+
+Write the store over your user table, then create the auth object once:
+
+```ts
+// src/lib/auth.ts
+import { createClerkAuth, type AppUserStore } from "@konrad-dahl/clerk-kit/next";
+
+const store: AppUserStore<User> = {
+  findByClerkId: (clerkId) => db.user.findUnique({ where: { clerkId } }),
+  findByEmail: (email) => db.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } }),
+  clerkIdOf: (user) => user.clerkId,
+  linkClerkId: (user, clerkId) => db.user.update({ where: { id: user.id }, data: { clerkId } }),
+  create: ({ clerkId, email, name }) => db.user.create({ data: { clerkId, email, name } }),
+};
+
+export const appAuth = createClerkAuth<User>({ store });
+```
+
+```ts
+// src/proxy.ts
+import { appAuth } from "./lib/auth";
+export default appAuth.middleware;
+```
+
+```ts
+// src/instrumentation.ts: a production process with a missing secret stops at start
+export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { validateAuthConfig } = await import("@konrad-dahl/clerk-kit/next");
+    validateAuthConfig();
+  }
+}
+```
+
+In a route or a page, `await appAuth.getAppUser()` returns your user or `null`, and `requireAppUser()` throws `AuthError("unauthenticated")`. `appAuth.health()` reports whether Clerk's key set is reachable from the process; expose it where you watch your services.
+
+A person who already has an account, and signs in with Clerk for the first time with the same verified email address, keeps that account: the store's `linkClerkId` stores the Clerk id on the existing row. An unverified address never links or creates anything.
+
+## Configuration
+
+The names are the same in every project.
+
+| Variable | Meaning |
+|---|---|
+| `AUTH_MODE` | `clerk` (default) or `demo` |
+| `CLERK_PUBLISHABLE_KEY` | the publishable key; `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `VITE_CLERK_PUBLISHABLE_KEY` in a browser bundle |
+| `CLERK_SECRET_KEY` | the secret key, server only |
+| `AUTH_ALLOWED_ORIGINS` | comma-separated origins a session token may name in `azp`; required in production |
+| `AUTH_DEMO_IN_PRODUCTION` | `yes` lets a production process run in demo mode |
+
+`AUTH_MODE=demo` turns Clerk off for a process and takes the user from a demo identity you supply. It exists for previews and tests.
+
+## Develop
+
+```bash
+npm install
+npm test            # unit tests and the shared vectors
+npm run typecheck
+npm run build       # writes dist/, which is committed so a tag installs without a build step
+```
+
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.1.0`); a project pins the tag it uses.
