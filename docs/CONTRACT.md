@@ -18,7 +18,7 @@ The browser holds a Clerk session. A request reaches the project's server with t
 Every request that needs a user verifies the token on the server before anything else:
 
 1. The algorithm is RS256 and the signature checks against the key set at `<frontend API>/.well-known/jwks.json`. The key set is cached and fetched again when a token names a key id the cache does not hold.
-2. `exp` is in the future and `nbf` in the past, with 5 seconds of clock skew.
+2. `exp` is present and in the future, and `nbf` is in the past, with 5 seconds of clock skew. A token with no `exp` is `malformed`.
 3. `iss` equals the instance's Frontend API URL.
 4. `azp`, when the token carries it, is one of the project's allowed origins (exact match, scheme included). A token without `azp` passes this step.
 5. `sts` is not `pending`.

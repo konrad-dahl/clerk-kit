@@ -9,7 +9,7 @@ import {
   remoteKeys,
   resolveAppUser,
   verifySessionToken
-} from "../chunk-VOLSG3IU.js";
+} from "../chunk-VW4X44GS.js";
 
 // src/next/index.ts
 import { auth, clerkMiddleware, currentUser } from "@clerk/nextjs/server";

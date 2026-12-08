@@ -59,6 +59,7 @@ export async function verifySessionToken(token: string, options: VerifyOptions):
     ({ payload } = await jwtVerify(token, options.keys, {
       issuer: options.issuer,
       algorithms: ["RS256"],
+      requiredClaims: ["exp"],
       clockTolerance: options.clockToleranceSec ?? 5,
       currentDate: options.now,
     }));

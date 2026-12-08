@@ -38,6 +38,7 @@ const cases = [
   ok(await sign(claims({ azp: undefined })), "a valid token without azp"),
   ok(await sign(claims({ exp: NOW - 3 })), "a token that expired 3 seconds ago is inside the 5 second skew"),
   bad(await sign(claims({ exp: NOW - 100 })), "an expired token", "expired"),
+  bad(await sign(claims({ exp: undefined })), "a token without an expiry", "malformed"),
   bad(await sign(claims({ nbf: NOW + 100 })), "a token that is not valid yet", "not-yet-valid"),
   bad(await sign(claims({ iss: "https://other-instance.clerk.accounts.dev" })), "a token from another instance", "issuer"),
   bad(await sign(claims({ azp: "https://evil.example" })), "a token whose azp is not an allowed origin", "azp"),
