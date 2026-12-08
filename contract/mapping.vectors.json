@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "about": "Cases for contract section 3. `users` is the store's starting rows. `profile` is what Clerk would return, or null when Clerk must not be asked. `profileAsked` says whether Clerk was asked at all. `rowCount` is the number of rows afterwards. `raceWinner` is a row that appears just before the store's create call, which then fails on the uniqueness rule.",
+  "cases": [
+    {
+      "name": "a known Clerk id returns that user and Clerk is not asked",
+      "users": [{ "id": "u1", "clerkId": "user_a", "email": "ann@example.com" }],
+      "clerkId": "user_a",
+      "profile": null,
+      "expect": { "kind": "user", "userId": "u1", "via": "clerk-id", "profileAsked": false, "rowCount": 1 }
+    },
+    {
+      "name": "the first sign-in links an existing row by its verified email, ignoring case",
+      "users": [{ "id": "u2", "clerkId": null, "email": "Bo@Example.com" }],
+      "clerkId": "user_b",
+      "profile": { "email": "bo@example.com", "emailVerified": true, "name": "Bo" },
+      "expect": { "kind": "user", "userId": "u2", "via": "linked-by-email", "profileAsked": true, "rowCount": 1, "clerkIdAfter": "user_b" }
+    },
+    {
+      "name": "an unverified email never links an existing row",
+      "users": [{ "id": "u3", "clerkId": null, "email": "cy@example.com" }],
+      "clerkId": "user_c",
+      "profile": { "email": "cy@example.com", "emailVerified": false, "name": "Cy" },
+      "expect": { "kind": "refused", "reason": "email-unverified", "profileAsked": true, "rowCount": 1, "clerkIdAfter": null }
+    },
+    {
+      "name": "an unverified email never creates a row",
+      "users": [],
+      "clerkId": "user_d",
+      "profile": { "email": "dee@example.com", "emailVerified": false, "name": "Dee" },
+      "expect": { "kind": "refused", "reason": "email-unverified", "profileAsked": true, "rowCount": 0 }
+    },
+    {
+      "name": "a Clerk user without a primary email is refused",
+      "users": [],
+      "clerkId": "user_e",
+      "profile": { "email": null, "emailVerified": false, "name": null },
+      "expect": { "kind": "refused", "reason": "no-email", "profileAsked": true, "rowCount": 0 }
+    },
+    {
+      "name": "a row already linked to another Clerk id is a conflict",
+      "users": [{ "id": "u4", "clerkId": "user_x", "email": "fay@example.com" }],
+      "clerkId": "user_f",
+      "profile": { "email": "fay@example.com", "emailVerified": true, "name": "Fay" },
+      "expect": { "kind": "refused", "reason": "email-linked-elsewhere", "profileAsked": true, "rowCount": 1, "clerkIdAfter": "user_x" }
+    },
+    {
+      "name": "an unknown verified email creates a user",
+      "users": [],
+      "clerkId": "user_g",
+      "profile": { "email": "gus@example.com", "emailVerified": true, "name": "Gus" },
+      "expect": {
+        "kind": "user",
+        "via": "created",
+        "profileAsked": true,
+        "rowCount": 1,
+        "createdWith": { "clerkId": "user_g", "email": "gus@example.com", "name": "Gus" }
+      }
+    },
+    {
+      "name": "a create that loses a race returns the winner's row",
+      "users": [],
+      "raceWinner": { "id": "u9", "clerkId": "user_h", "email": "hal@example.com" },
+      "clerkId": "user_h",
+      "profile": { "email": "hal@example.com", "emailVerified": true, "name": "Hal" },
+      "expect": { "kind": "user", "userId": "u9", "via": "clerk-id", "profileAsked": true, "rowCount": 1 }
+    }
+  ]
+}

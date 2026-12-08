@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { AuthError, createClerkAuth, type AppUserStore } from "../src/next/index.js";
+
+interface User {
+  id: string;
+}
+
+const neverUsed: AppUserStore<User> = {
+  findByClerkId: async () => {
+    throw new Error("the store must not be touched in demo mode");
+  },
+  findByEmail: async () => {
+    throw new Error("the store must not be touched in demo mode");
+  },
+  clerkIdOf: () => null,
+  linkClerkId: async () => {
+    throw new Error("unused");
+  },
+  create: async () => {
+    throw new Error("unused");
+  },
+};
+
+describe("the Next adapter in demo mode", () => {
+  const demo = { resolve: async (headers: Headers) => (headers.get("x-demo") ? { id: headers.get("x-demo")! } : null) };
+  const auth = createClerkAuth<User>({ store: neverUsed, demo, env: { AUTH_MODE: "demo" } });
+
+  it("resolves the demo user and never asks Clerk or the store", async () => {
+    expect(auth.mode).toBe("demo");
+    expect(await auth.getAppUser(new Headers({ "x-demo": "alice" }))).toEqual({ id: "alice" });
+    expect(await auth.getAppUser(new Headers())).toBeNull();
+  });
+
+  it("requireAppUser throws the unauthenticated error for nobody", async () => {
+    await expect(auth.requireAppUser(new Headers())).rejects.toMatchObject({ code: "unauthenticated" });
+    await expect(auth.requireAppUser(new Headers())).rejects.toBeInstanceOf(AuthError);
+  });
+
+  it("reports healthy without a network call", async () => {
+    expect(await auth.health()).toMatchObject({ ok: true, mode: "demo" });
+  });
+
+  it("is lazy: a bad configuration fails on first use and not when the adapter is created", async () => {
+    const broken = createClerkAuth<User>({ store: neverUsed, env: { AUTH_MODE: "nonsense" } });
+    await expect(broken.getAppUser()).rejects.toMatchObject({ code: "config" });
+  });
+});
