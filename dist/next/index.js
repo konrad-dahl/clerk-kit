@@ -54,6 +54,19 @@ function createClerkAuth(options) {
     }
     return inner(request, event);
   };
+  function withMiddleware(handler) {
+    let wrapped;
+    return (request, event) => {
+      if (!wrapped) {
+        const current = config();
+        wrapped = current.mode === "demo" ? handler : clerkMiddleware(
+          (_auth, clerkRequest, clerkEvent) => handler(clerkRequest, clerkEvent),
+          current.allowedOrigins.length > 0 ? { authorizedParties: current.allowedOrigins } : {}
+        );
+      }
+      return wrapped(request, event);
+    };
+  }
   async function health() {
     const current = config();
     if (current.mode === "demo" || !current.frontendApi) return { ok: true, ms: 0, mode: current.mode };
@@ -66,6 +79,7 @@ function createClerkAuth(options) {
     getAppUser,
     requireAppUser,
     middleware,
+    withMiddleware,
     health
   };
 }

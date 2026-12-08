@@ -9,14 +9,14 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 | Part | For | State |
 |---|---|---|
 | `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
-| `@konrad-dahl/clerk-kit/next` | Next.js 16 with `@clerk/nextjs` 7: `createClerkAuth`, the proxy, `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
+| `@konrad-dahl/clerk-kit/next` | Next.js 15.2 or newer with `@clerk/nextjs` 7: `createClerkAuth`, the proxy (alone, or wrapped around your own middleware), `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
 | `react` | a Vite or React front end: the provider, a hook for the signed-in app user, a fetch that carries the session token | next release |
 | `aspnet` | an ASP.NET Core API: bearer validation against the instance key set and the same mapping | next release |
 
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.1.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.2.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -41,6 +41,8 @@ export const appAuth = createClerkAuth<User>({ store });
 import { appAuth } from "./lib/auth";
 export default appAuth.middleware;
 ```
+
+A project with its own middleware (an i18n proxy, a role gate) wraps it instead: `export default appAuth.withMiddleware(async (request) => { ... })`. The handler runs after Clerk has read the session, and the matcher must include the API routes that call `getAppUser`.
 
 ```ts
 // src/instrumentation.ts: a production process with a missing secret stops at start
@@ -79,4 +81,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.1.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.2.0`); a project pins the tag it uses.

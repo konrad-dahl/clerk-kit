@@ -37,6 +37,11 @@ export interface ClerkAuth<U> {
   requireAppUser(headers?: Headers): Promise<U>;
   /** The project's proxy (middleware): Clerk's, with `azp` limited to AUTH_ALLOWED_ORIGINS, or a pass-through in demo mode. */
   middleware: NextMiddleware;
+  /**
+   * The same, with the project's own logic (an i18n proxy, a role gate) running after Clerk has read the session.
+   * The handler has the shape of a Next middleware. In demo mode it runs on its own.
+   */
+  withMiddleware(handler: NextMiddleware): NextMiddleware;
   /** Contract section 7: whether the instance's key set is reachable from this process. */
   health(): Promise<Reachability & { mode: ClerkConfig["mode"] }>;
 }
@@ -96,6 +101,23 @@ export function createClerkAuth<U>(options: ClerkAuthOptions<U>): ClerkAuth<U> {
     return inner(request, event);
   };
 
+  function withMiddleware(handler: NextMiddleware): NextMiddleware {
+    let wrapped: NextMiddleware | undefined;
+    return (request, event) => {
+      if (!wrapped) {
+        const current = config();
+        wrapped =
+          current.mode === "demo"
+            ? handler
+            : (clerkMiddleware(
+                (_auth, clerkRequest, clerkEvent) => handler(clerkRequest, clerkEvent),
+                current.allowedOrigins.length > 0 ? { authorizedParties: current.allowedOrigins } : {},
+              ) as NextMiddleware);
+      }
+      return wrapped(request, event);
+    };
+  }
+
   async function health() {
     const current = config();
     if (current.mode === "demo" || !current.frontendApi) return { ok: true, ms: 0, mode: current.mode };
@@ -109,6 +131,7 @@ export function createClerkAuth<U>(options: ClerkAuthOptions<U>): ClerkAuth<U> {
     getAppUser,
     requireAppUser,
     middleware,
+    withMiddleware,
     health,
   };
 }

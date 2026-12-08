@@ -1,6 +1,6 @@
 {
   "name": "@konrad-dahl/clerk-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "One way to sign in with Clerk across several projects.",
   "type": "module",
   "files": [
@@ -26,7 +26,7 @@
   },
   "peerDependencies": {
     "@clerk/nextjs": ">=7",
-    "next": ">=16"
+    "next": ">=15.2.8"
   },
   "peerDependenciesMeta": {
     "@clerk/nextjs": {

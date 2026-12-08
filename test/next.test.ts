@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NextRequest, type NextFetchEvent } from "next/server";
 import { AuthError, createClerkAuth, type AppUserStore } from "../src/next/index.js";
 
 interface User {
@@ -34,6 +35,17 @@ describe("the Next adapter in demo mode", () => {
   it("requireAppUser throws the unauthenticated error for nobody", async () => {
     await expect(auth.requireAppUser(new Headers())).rejects.toMatchObject({ code: "unauthenticated" });
     await expect(auth.requireAppUser(new Headers())).rejects.toBeInstanceOf(AuthError);
+  });
+
+  it("runs the project's own middleware logic on its own in demo mode", async () => {
+    const seen: string[] = [];
+    const proxy = auth.withMiddleware((request) => {
+      seen.push(request.nextUrl.pathname);
+      return new Response("handled");
+    });
+    const response = await proxy(new NextRequest("http://localhost/en/admin"), {} as NextFetchEvent);
+    expect(seen).toEqual(["/en/admin"]);
+    expect(await (response as Response).text()).toBe("handled");
   });
 
   it("reports healthy without a network call", async () => {
