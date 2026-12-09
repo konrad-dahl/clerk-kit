@@ -77,12 +77,19 @@ function DemoSide({
   );
   return /* @__PURE__ */ jsx(Context.Provider, { value, children });
 }
-function AppAuthProvider({ publishableKey, mode = "clerk", meUrl = "/api/users/me", onDemoSignOut, children }) {
+function AppAuthProvider({
+  publishableKey,
+  clerkProps,
+  mode = "clerk",
+  meUrl = "/api/users/me",
+  onDemoSignOut,
+  children
+}) {
   if (mode === "demo") {
     return /* @__PURE__ */ jsx(DemoSide, { meUrl, onDemoSignOut, children });
   }
   if (!publishableKey) throw new Error("AppAuthProvider needs publishableKey (VITE_CLERK_PUBLISHABLE_KEY) unless mode is demo");
-  return /* @__PURE__ */ jsx(ClerkProvider, { publishableKey, children: /* @__PURE__ */ jsx(ClerkSide, { meUrl, children }) });
+  return /* @__PURE__ */ jsx(ClerkProvider, { ...clerkProps, publishableKey, children: /* @__PURE__ */ jsx(ClerkSide, { meUrl, children }) });
 }
 function useAppAuth() {
   const value = useContext(Context);

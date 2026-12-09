@@ -1,5 +1,6 @@
 import * as react from 'react';
-import { ReactNode } from 'react';
+import { ComponentProps, ReactNode } from 'react';
+import { ClerkProvider } from '@clerk/react';
 export { SignIn, SignInButton, SignUp, UserButton } from '@clerk/react';
 
 /** What a React front end knows about the person using it. `user` is the project's own user, as its API returns it. */
@@ -30,9 +31,13 @@ interface AppAuth<U> extends AppAuthState<U> {
     /** Ends the Clerk session. In demo mode it calls `onDemoSignOut`, if the project gave one. */
     signOut(): Promise<void>;
 }
+/** What Clerk's own provider takes, minus the two props the kit sets itself. */
+type ClerkProviderOptions = Omit<ComponentProps<typeof ClerkProvider>, "publishableKey" | "children">;
 interface AppAuthProviderProps {
     /** `import.meta.env.VITE_CLERK_PUBLISHABLE_KEY`. Not needed in demo mode. */
     publishableKey?: string;
+    /** Handed to Clerk's provider unchanged, for instance `{ localization: svSE }` from `@clerk/localizations`. Ignored in demo mode. */
+    clerkProps?: ClerkProviderOptions;
     /** `clerk` (default) or `demo`; pass `import.meta.env.VITE_AUTH_MODE`. */
     mode?: "clerk" | "demo";
     /** The API route that returns the signed-in app user as JSON. */
@@ -41,9 +46,9 @@ interface AppAuthProviderProps {
     children: ReactNode;
 }
 /** Wrap the app once. It holds Clerk's provider (or the demo login) and the signed-in app user. */
-declare function AppAuthProvider({ publishableKey, mode, meUrl, onDemoSignOut, children }: AppAuthProviderProps): react.JSX.Element;
+declare function AppAuthProvider({ publishableKey, clerkProps, mode, meUrl, onDemoSignOut, children, }: AppAuthProviderProps): react.JSX.Element;
 /** The signed-in app user, the session-carrying fetch and sign-out. Call it under AppAuthProvider. */
 declare function useAppAuth<U>(): AppAuth<U>;
 
 export { AppAuthProvider, createAuthFetch, loadAppUser, useAppAuth };
-export type { AppAuth, AppAuthProviderProps, AppAuthState, FetchLike };
+export type { AppAuth, AppAuthProviderProps, AppAuthState, ClerkProviderOptions, FetchLike };

@@ -16,7 +16,7 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.4.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.5.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -73,6 +73,8 @@ import { AppAuthProvider } from "@konrad-dahl/clerk-kit/react";
 </AppAuthProvider>
 ```
 
+`clerkProps` is handed to Clerk's own provider unchanged, so a project can set what the kit does not own, for instance the language of Clerk's widgets: `clerkProps={{ localization: svSE }}` with `svSE` from `@clerk/localizations`. The publishable key is the one prop it never carries. Demo mode ignores it.
+
 `useAppAuth<User>()` returns `{ status, user, authFetch, refresh, signOut, isDemo }`. `user` is whatever your `meUrl` route answers with, so the rest of the app only ever sees its own user. `authFetch` is a `fetch` that sends the session token as a Bearer header; use it for every call to your API. `SignIn`, `SignUp`, `SignInButton` and `UserButton` are Clerk's own components, re-exported.
 
 ## Configuration
@@ -98,4 +100,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.4.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.5.0`); a project pins the tag it uses.

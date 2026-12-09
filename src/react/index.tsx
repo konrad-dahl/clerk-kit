@@ -1,5 +1,5 @@
 import { ClerkProvider, useAuth } from "@clerk/react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { createAuthFetch, loadAppUser, type AppAuthState, type FetchLike } from "./app-user.js";
 
 export { createAuthFetch, loadAppUser, type AppAuthState, type FetchLike } from "./app-user.js";
@@ -17,9 +17,14 @@ export interface AppAuth<U> extends AppAuthState<U> {
   signOut(): Promise<void>;
 }
 
+/** What Clerk's own provider takes, minus the two props the kit sets itself. */
+export type ClerkProviderOptions = Omit<ComponentProps<typeof ClerkProvider>, "publishableKey" | "children">;
+
 export interface AppAuthProviderProps {
   /** `import.meta.env.VITE_CLERK_PUBLISHABLE_KEY`. Not needed in demo mode. */
   publishableKey?: string;
+  /** Handed to Clerk's provider unchanged, for instance `{ localization: svSE }` from `@clerk/localizations`. Ignored in demo mode. */
+  clerkProps?: ClerkProviderOptions;
   /** `clerk` (default) or `demo`; pass `import.meta.env.VITE_AUTH_MODE`. */
   mode?: "clerk" | "demo";
   /** The API route that returns the signed-in app user as JSON. */
@@ -98,7 +103,14 @@ function DemoSide({
 }
 
 /** Wrap the app once. It holds Clerk's provider (or the demo login) and the signed-in app user. */
-export function AppAuthProvider({ publishableKey, mode = "clerk", meUrl = "/api/users/me", onDemoSignOut, children }: AppAuthProviderProps) {
+export function AppAuthProvider({
+  publishableKey,
+  clerkProps,
+  mode = "clerk",
+  meUrl = "/api/users/me",
+  onDemoSignOut,
+  children,
+}: AppAuthProviderProps) {
   if (mode === "demo") {
     return (
       <DemoSide meUrl={meUrl} onDemoSignOut={onDemoSignOut}>
@@ -108,7 +120,7 @@ export function AppAuthProvider({ publishableKey, mode = "clerk", meUrl = "/api/
   }
   if (!publishableKey) throw new Error("AppAuthProvider needs publishableKey (VITE_CLERK_PUBLISHABLE_KEY) unless mode is demo");
   return (
-    <ClerkProvider publishableKey={publishableKey}>
+    <ClerkProvider {...clerkProps} publishableKey={publishableKey}>
       <ClerkSide meUrl={meUrl}>{children}</ClerkSide>
     </ClerkProvider>
   );
