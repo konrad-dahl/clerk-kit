@@ -3,13 +3,14 @@ import {
   authMode,
   azpAllowed,
   clerkReachable,
+  deleteClerkUser,
   frontendApiFromPublishableKey,
   localKeys,
   readConfig,
   remoteKeys,
   resolveAppUser,
   verifySessionToken
-} from "../chunk-VW4X44GS.js";
+} from "../chunk-7CHQIQEV.js";
 
 // src/next/index.ts
 import { auth, clerkMiddleware, currentUser } from "@clerk/nextjs/server";
@@ -96,6 +97,7 @@ export {
   clerkReachable,
   createClerkAuth,
   createClerkProxy,
+  deleteClerkUser,
   frontendApiFromPublishableKey,
   localKeys,
   readConfig,

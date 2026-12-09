@@ -16,7 +16,7 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.5.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.6.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -55,6 +55,8 @@ export async function register() {
 ```
 
 In a route or a page, `await appAuth.getAppUser()` returns your user or `null`, and `requireAppUser()` throws `AuthError("unauthenticated")`. `appAuth.health()` reports whether Clerk's key set is reachable from the process; expose it where you watch your services.
+
+`deleteClerkUser(clerkId, { secretKey })` (exported from `core` and `next`) deletes the Clerk user when a person deletes their account: success when the user is gone, `AuthError("unavailable")` otherwise (contract section 10). Call it where your account deletion runs, after the app's own data is removed, and report a failure to the caller.
 
 A person who already has an account, and signs in with Clerk for the first time with the same verified email address, keeps that account: the store's `linkClerkId` stores the Clerk id on the existing row. An unverified address never links or creates anything.
 
@@ -100,4 +102,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.5.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.6.0`); a project pins the tag it uses.

@@ -103,5 +103,20 @@ interface Reachability {
  */
 declare function clerkReachable(frontendApi: string, timeoutMs?: number, fetchImpl?: typeof fetch): Promise<Reachability>;
 
-export { AuthError, authMode, azpAllowed, clerkReachable, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken };
-export type { AppUserStore, AuthErrorCode, AuthMode, ClerkConfig, ClerkProfile, NewAppUser, Reachability, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via };
+interface DeleteClerkUserOptions {
+    /** `CLERK_SECRET_KEY`. */
+    secretKey: string | undefined;
+    /** Replaces `fetch`, for tests. */
+    fetch?: typeof fetch;
+    /** Milliseconds before the call gives up; 10 000 by default. */
+    timeoutMs?: number;
+}
+/**
+ * Deletes the Clerk user behind a Clerk id (contract section 10). Resolves when the user no longer
+ * exists, whether this call removed it or it was gone already. Throws `AuthError("unavailable")` for any
+ * other answer and when Clerk cannot be reached, and `AuthError("config")` when there is no secret key.
+ */
+declare function deleteClerkUser(clerkId: string, options: DeleteClerkUserOptions): Promise<void>;
+
+export { AuthError, authMode, azpAllowed, clerkReachable, deleteClerkUser, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken };
+export type { AppUserStore, AuthErrorCode, AuthMode, ClerkConfig, ClerkProfile, DeleteClerkUserOptions, NewAppUser, Reachability, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via };

@@ -3,18 +3,20 @@ import {
   authMode,
   azpAllowed,
   clerkReachable,
+  deleteClerkUser,
   frontendApiFromPublishableKey,
   localKeys,
   readConfig,
   remoteKeys,
   resolveAppUser,
   verifySessionToken
-} from "../chunk-VW4X44GS.js";
+} from "../chunk-7CHQIQEV.js";
 export {
   AuthError,
   authMode,
   azpAllowed,
   clerkReachable,
+  deleteClerkUser,
   frontendApiFromPublishableKey,
   localKeys,
   readConfig,

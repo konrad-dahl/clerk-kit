@@ -144,6 +144,25 @@ async function clerkReachable(frontendApi, timeoutMs = 3e3, fetchImpl = fetch) {
   }
 }
 
+// src/core/delete.ts
+async function deleteClerkUser(clerkId, options) {
+  if (!options.secretKey) throw new AuthError("config", "CLERK_SECRET_KEY is not set");
+  const send = options.fetch ?? fetch;
+  let status;
+  try {
+    const response = await send(`https://api.clerk.com/v1/users/${encodeURIComponent(clerkId)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${options.secretKey}` },
+      signal: AbortSignal.timeout(options.timeoutMs ?? 1e4)
+    });
+    status = response.status;
+  } catch (error) {
+    throw new AuthError("unavailable", `Clerk could not be reached: ${error instanceof Error ? error.name : "error"}`);
+  }
+  if (status >= 200 && status < 300 || status === 404) return;
+  throw new AuthError("unavailable", `Clerk answered HTTP ${status}`);
+}
+
 export {
   AuthError,
   frontendApiFromPublishableKey,
@@ -154,5 +173,6 @@ export {
   localKeys,
   verifySessionToken,
   azpAllowed,
-  clerkReachable
+  clerkReachable,
+  deleteClerkUser
 };

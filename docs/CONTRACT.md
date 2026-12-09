@@ -79,4 +79,14 @@ The Frontend API URL is decoded from the publishable key. Nothing else configure
 
 `contract/mapping.vectors.json` holds the cases of section 3: a store's starting rows, the Clerk user id, the profile Clerk would return and the expected outcome, including whether Clerk was asked at all.
 
-Every implementation runs both files in its own test suite. A new rule in this contract arrives together with a new vector.
+`contract/delete.vectors.json` holds the request of section 10 and one Clerk answer per case, with whether the deletion succeeds.
+
+Every implementation runs all three files in its own test suite. A new rule in this contract arrives together with a new vector.
+
+## 10. Deleting a person
+
+A project that lets a person delete their account deletes the Clerk user as well. Otherwise the person's e-mail address and name stay at Clerk, and a later sign-in with the same address creates a fresh app user.
+
+The call is `DELETE https://api.clerk.com/v1/users/<clerk id>` with the secret key as `Authorization: Bearer`. A 2xx answer and a 404 (the user is gone already) both mean the user no longer exists, so a repeated deletion succeeds. Any other answer, and a Clerk that cannot be reached, fail the call as unavailable; the project reports that to the caller and logs it, and never hides it.
+
+The order is the project's own. Deleting the Clerk user first means a failed deletion of the app data cannot be repeated by the person, whose session is gone. Deleting it last means a failure leaves the Clerk user in place, and the person, still signed in, can repeat the deletion. Demo mode has no Clerk user, and the call does nothing.

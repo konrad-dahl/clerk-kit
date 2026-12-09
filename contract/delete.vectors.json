@@ -1,0 +1,18 @@
+{
+  "clerkId": "user_2abc",
+  "secretKey": "sk_test_x",
+  "request": {
+    "method": "DELETE",
+    "url": "https://api.clerk.com/v1/users/user_2abc",
+    "authorization": "Bearer sk_test_x"
+  },
+  "cases": [
+    { "name": "deleted", "answer": { "status": 200 }, "expect": { "ok": true } },
+    { "name": "already-gone", "answer": { "status": 404 }, "expect": { "ok": true } },
+    { "name": "bad-key", "answer": { "status": 401 }, "expect": { "ok": false } },
+    { "name": "forbidden", "answer": { "status": 403 }, "expect": { "ok": false } },
+    { "name": "rate-limited", "answer": { "status": 429 }, "expect": { "ok": false } },
+    { "name": "clerk-down", "answer": { "status": 503 }, "expect": { "ok": false } },
+    { "name": "unreachable", "answer": { "unreachable": true }, "expect": { "ok": false } }
+  ]
+}

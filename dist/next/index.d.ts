@@ -1,6 +1,6 @@
 import { NextMiddleware } from 'next/server';
 import { ClerkConfig, Reachability, AppUserStore } from '../core/index.js';
-export { AuthError, AuthErrorCode, AuthMode, ClerkProfile, NewAppUser, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via, authMode, azpAllowed, clerkReachable, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken } from '../core/index.js';
+export { AuthError, AuthErrorCode, AuthMode, ClerkProfile, DeleteClerkUserOptions, NewAppUser, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via, authMode, azpAllowed, clerkReachable, deleteClerkUser, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken } from '../core/index.js';
 import 'jose';
 
 type Env = Record<string, string | undefined>;

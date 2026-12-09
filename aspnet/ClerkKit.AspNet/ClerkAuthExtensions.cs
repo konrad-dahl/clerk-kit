@@ -45,11 +45,16 @@ public static class ClerkAuthExtensions
             services.AddScoped<ClerkUserResolver<TUser>>();
             services.AddSingleton<IJwksSource>(sp => new HttpJwksSource(sp.GetRequiredService<IHttpClientFactory>(), config.FrontendApi!));
             services.AddSingleton<IClerkProfileSource>(sp => new ClerkBackendProfileSource(sp.GetRequiredService<IHttpClientFactory>(), config.SecretKey));
+            services.AddSingleton<IClerkUserDeleter>(sp => new ClerkBackendUserDeleter(sp.GetRequiredService<IHttpClientFactory>(), config.SecretKey));
             services.AddSingleton(sp => new ClerkTokenVerifier(
                 config.FrontendApi!,
                 config.AllowedOrigins,
                 sp.GetRequiredService<IJwksSource>(),
                 sp.GetRequiredService<TimeProvider>()));
+        }
+        else
+        {
+            services.AddSingleton<IClerkUserDeleter, NoClerkUserDeleter>();
         }
 
         services.AddAuthentication(ClerkDefaults.AuthenticationScheme)

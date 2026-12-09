@@ -125,6 +125,7 @@ The Frontend API URL is decoded from the publishable key. Nothing else configure
 | `ClerkUserResolver<TUser>` | contract section 3: Clerk id, then verified email, then link or create, with the race rule |
 | `IAppUserStore<TUser>` | the project's adapter over its users |
 | `IClerkProfileSource`, `ClerkBackendProfileSource` | asks Clerk's backend API for the primary email and whether it is verified |
+| `IClerkUserDeleter`, `ClerkBackendUserDeleter` | contract section 10: deletes the Clerk user when a person deletes their account; a user that is gone already counts as deleted, any other failure throws `ClerkUnavailableException`; demo mode registers `NoClerkUserDeleter`, which does nothing |
 | `IDemoIdentity<TUser>` | the demo user, for demo mode |
 | `ClerkReachability`, `MapClerkHealth` | contract section 7 |
 

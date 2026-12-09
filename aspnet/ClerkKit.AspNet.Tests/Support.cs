@@ -18,6 +18,16 @@ public sealed record TokenCase(string Name, string Token, TokenExpect Expect);
 
 public sealed record TokenExpect(bool Ok, string? Sub, string? Code);
 
+public sealed record DeleteVectors(string ClerkId, string SecretKey, DeleteRequest Request, DeleteCase[] Cases);
+
+public sealed record DeleteRequest(string Method, string Url, string Authorization);
+
+public sealed record DeleteCase(string Name, DeleteAnswer Answer, DeleteExpect Expect);
+
+public sealed record DeleteAnswer(int? Status, bool? Unreachable);
+
+public sealed record DeleteExpect(bool Ok);
+
 public sealed record MappingVectors(MappingCase[] Cases);
 
 public sealed record MappingCase(string Name, List<UserRow> Users, string ClerkId, ClerkProfile? Profile, UserRow? RaceWinner, JsonElement Expect);
@@ -28,6 +38,7 @@ public static class Vectors
 
     public static readonly TokenVectors Tokens = Load<TokenVectors>("token.vectors.json");
     public static readonly MappingVectors Mapping = Load<MappingVectors>("mapping.vectors.json");
+    public static readonly DeleteVectors Delete = Load<DeleteVectors>("delete.vectors.json");
 
     private static T Load<T>(string file) =>
         JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "contract", file)), Options)!;
