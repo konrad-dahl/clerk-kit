@@ -1,6 +1,6 @@
 {
   "name": "@konrad-dahl/clerk-kit",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "One way to sign in with Clerk across several projects.",
   "type": "module",
   "files": [
@@ -16,6 +16,10 @@
     "./account": {
       "types": "./dist/account/index.d.ts",
       "default": "./dist/account/index.js"
+    },
+    "./localization": {
+      "types": "./dist/localization/index.d.ts",
+      "default": "./dist/localization/index.js"
     },
     "./next": {
       "types": "./dist/next/index.d.ts",
@@ -61,6 +65,7 @@
     "jose": "^6.3.1"
   },
   "devDependencies": {
+    "@clerk/localizations": "^4.23.0",
     "@clerk/nextjs": "^7.12.3",
     "@clerk/react": "^6.20.1",
     "@types/node": "^26.6.11",

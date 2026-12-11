@@ -11,13 +11,14 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 | `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
 | `@konrad-dahl/clerk-kit/next` | Next.js 15.2 or newer with `@clerk/nextjs` 7: `createClerkAuth`, the proxy (alone, or wrapped around your own middleware), `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
 | `@konrad-dahl/clerk-kit/react` | a Vite or React front end with `@clerk/react` 6: `AppAuthProvider`, `useAppAuth` for the signed-in app user, a fetch that carries the session token | ready |
+| `@konrad-dahl/clerk-kit/localization` | `withSwedishGaps`: Clerk's Swedish package with the strings it leaves in English filled in; see "Language of Clerk's widgets" | ready |
 | `@konrad-dahl/clerk-kit/next/account`, `@konrad-dahl/clerk-kit/account` and `account.css` | the account control for Next.js (a client component), the framework-free appearance helpers, and the stylesheet both parts share; see below | ready |
 | `aspnet/` | an ASP.NET Core 10 API: bearer validation against the instance key set, the same mapping, a health route; a project references its csproj (a git submodule pinned to a tag); see [aspnet/README.md](aspnet/README.md) | ready |
 
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.8.2
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.9.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -76,9 +77,23 @@ import { AppAuthProvider } from "@konrad-dahl/clerk-kit/react";
 </AppAuthProvider>
 ```
 
-`clerkProps` is handed to Clerk's own provider unchanged, so a project can set what the kit does not own, for instance the language of Clerk's widgets: `clerkProps={{ localization: svSE }}` with `svSE` from `@clerk/localizations`. The publishable key is the one prop it never carries. Demo mode ignores it.
+`clerkProps` is handed to Clerk's own provider unchanged, so a project can set what the kit does not own, for instance the language of Clerk's widgets (next section). The publishable key is the one prop it never carries. Demo mode ignores it.
 
 `useAppAuth<User>()` returns `{ status, user, authFetch, refresh, signOut, isDemo }`. `user` is whatever your `meUrl` route answers with, so the rest of the app only ever sees its own user. `authFetch` is a `fetch` that sends the session token as a Bearer header; use it for every call to your API. `SignIn`, `SignUp`, `SignInButton` and `UserButton` are Clerk's own components, re-exported.
+
+## Language of Clerk's widgets
+
+Clerk's widgets read English unless the provider gets a localization. A Swedish-facing site passes `svSE` from `@clerk/localizations` through `withSwedishGaps`, because the package leaves some strings undefined and Clerk then shows English in the middle of a Swedish page (the sign-in card's heading "Continue to ...", the bot check, a few errors, the account menu's labels). The kit holds the Swedish for the ones a site can reach and fills only the undefined strings, so a string Clerk translates later wins.
+
+```tsx
+import { svSE } from "@clerk/localizations";
+import { withSwedishGaps } from "@konrad-dahl/clerk-kit/localization";
+
+<AppAuthProvider clerkProps={{ localization: lang === "sv" ? withSwedishGaps(svSE) : undefined }} ...>
+// Next.js: <ClerkProvider localization={lang === "sv" ? withSwedishGaps(svSE) : undefined}>
+```
+
+The kit does not depend on `@clerk/localizations`; the site passes its own copy in. `test/localization.test.ts` fails when a release of that package adds a string no one has looked at.
 
 ## The account control
 
@@ -134,4 +149,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.8.2`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.9.0`); a project pins the tag it uses.
