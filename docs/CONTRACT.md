@@ -90,3 +90,29 @@ A project that lets a person delete their account deletes the Clerk user as well
 The call is `DELETE https://api.clerk.com/v1/users/<clerk id>` with the secret key as `Authorization: Bearer`. A 2xx answer and a 404 (the user is gone already) both mean the user no longer exists, so a repeated deletion succeeds. Any other answer, and a Clerk that cannot be reached, fail the call as unavailable; the project reports that to the caller and logs it, and never hides it.
 
 The order is the project's own. Deleting the Clerk user first means a failed deletion of the app data cannot be repeated by the person, whose session is gone. Deleting it last means a failure leaves the Clerk user in place, and the person, still signed in, can repeat the deletion. Demo mode has no Clerk user, and the call does nothing.
+
+## 11. The account control
+
+Every site that signs people in shows the same control in its header: the same shape, the same menu, the same icon. A site changes its colours and nothing else.
+
+- **Signed out**: one button labelled "Sign in" (a prop, so each language sets its own text). It opens Clerk's sign-in modal, which carries the sign-up link, so the header never holds two buttons. The button is 32 px high with an 8 px radius.
+- **Signed in**: Clerk's `UserButton`: a round 32 px avatar with a 2 px ring in the accent colour, opening Clerk's own menu (manage account, sign out). The kit adds nothing to the menu.
+- **Place**: the right end of the header, after the language switch and the theme toggle, in the top row at every width. It never moves into a menu sheet. Below 480 px it keeps its size and the header wraps beneath it. The visible control is 32 px; its hit area reaches 44 px.
+- **Pages**: `/sign-in` and `/sign-up` host Clerk's `SignIn` and `SignUp` for deep links and for projects whose content-security policy or modal setting calls for a page. They take the same appearance.
+- **Colours**: a site sets seven custom properties on `:root` and no other style of the control.
+
+  | Token | Feeds |
+  |---|---|
+  | `--account-accent` | the button's fill, the avatar's ring, Clerk's `colorPrimary` |
+  | `--account-accent-text` | text on the accent: the button, Clerk's `colorPrimaryForeground` |
+  | `--account-surface` | `colorBackground` and `colorInput` |
+  | `--account-text` | `colorForeground`, `colorInputForeground`, `colorNeutral` |
+  | `--account-text-muted` | `colorMutedForeground` |
+  | `--account-border` | `colorBorder` |
+  | `--account-danger` | `colorDanger` |
+
+  `account.css` gives each token a default in `:where(:root)`, which has no specificity, so a site's own `:root` rule wins in any load order. A site picks an accent that holds 4.5:1 with its accent text and 3:1 with the header behind the avatar ring.
+- **Fixed**: layout, sizes, radius, the menu, the icons, motion, and the font, which the control inherits from the page.
+- **Demo**: a demo build runs without Clerk's provider, so the control takes the project's own demo part as its `demo` prop and mounts none of Clerk's components.
+
+The kit exposes it twice with the same props (`signInLabel`, `afterSignInUrl`, `demo`) and the same stylesheet: `AccountControl` from the react part, and from `@konrad-dahl/clerk-kit/next/account` (a client component in its own entry, so the proxy file never imports it) for Next.js. `accountAppearance()` returns Clerk's appearance for the table above; the react part's `AppAuthProvider` lays it under the project's own `clerkProps.appearance`, and a Next.js project passes `withAccountAppearance()` to `ClerkProvider`. `computedTokenReader()` makes `accountAppearance` hand Clerk the concrete colours the page has set, for a Clerk build that cannot resolve a `var()` reference. The rendering tests in `test/account.test.tsx` hold the signed-out and signed-in states of both parts, and a test keeps the stylesheet's tokens and the appearance's references in step.

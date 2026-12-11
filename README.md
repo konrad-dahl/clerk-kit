@@ -11,12 +11,13 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 | `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
 | `@konrad-dahl/clerk-kit/next` | Next.js 15.2 or newer with `@clerk/nextjs` 7: `createClerkAuth`, the proxy (alone, or wrapped around your own middleware), `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
 | `@konrad-dahl/clerk-kit/react` | a Vite or React front end with `@clerk/react` 6: `AppAuthProvider`, `useAppAuth` for the signed-in app user, a fetch that carries the session token | ready |
+| `@konrad-dahl/clerk-kit/next/account` and `account.css` | the account control for Next.js (a client component) and the stylesheet both parts share; see below | ready |
 | `aspnet/` | an ASP.NET Core 10 API: bearer validation against the instance key set, the same mapping, a health route; a project references its csproj (a git submodule pinned to a tag); see [aspnet/README.md](aspnet/README.md) | ready |
 
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.7.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.8.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -79,6 +80,36 @@ import { AppAuthProvider } from "@konrad-dahl/clerk-kit/react";
 
 `useAppAuth<User>()` returns `{ status, user, authFetch, refresh, signOut, isDemo }`. `user` is whatever your `meUrl` route answers with, so the rest of the app only ever sees its own user. `authFetch` is a `fetch` that sends the session token as a Bearer header; use it for every call to your API. `SignIn`, `SignUp`, `SignInButton` and `UserButton` are Clerk's own components, re-exported.
 
+## The account control
+
+One button signed out, Clerk's avatar menu signed in, the same in every site's header (contract section 11). Import the stylesheet once and set the colour tokens on `:root`; layout, sizes, menu and icons stay fixed.
+
+```css
+@import "@konrad-dahl/clerk-kit/account.css";
+:root {
+  --account-accent: #e69f0c;       /* button fill, avatar ring */
+  --account-accent-text: #201c16;  /* text on the accent */
+  --account-surface: #242321;      /* Clerk's panels and inputs */
+  --account-text: #ede7dc;
+  --account-text-muted: #b3aa9b;
+  --account-border: #3b3935;
+  --account-danger: #ff8f84;
+}
+```
+
+In a React front end, `AppAuthProvider` already passes the matching appearance to Clerk, so the header needs only the control: `<AccountControl signInLabel="Logga in" />` from `@konrad-dahl/clerk-kit/react`. In Next.js, give `ClerkProvider` the appearance and render the client component:
+
+```tsx
+import { ClerkProvider } from "@clerk/nextjs";
+import { AccountControl, withAccountAppearance } from "@konrad-dahl/clerk-kit/next/account";
+
+<ClerkProvider appearance={withAccountAppearance(myAppearance)}>...</ClerkProvider>
+// in the header
+<AccountControl signInLabel="Logga in" demo={isDemoAuth ? <DemoUserSwitcher /> : undefined} />
+```
+
+`prototype/account-control.html` renders the control in two site themes without Clerk, for review at phone and desktop width.
+
 ## Configuration
 
 The names are the same in every project.
@@ -102,4 +133,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.7.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.8.0`); a project pins the tag it uses.

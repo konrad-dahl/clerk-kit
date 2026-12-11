@@ -1,3 +1,11 @@
+import {
+  ACCOUNT_ELEMENTS,
+  ACCOUNT_TOKENS,
+  accountAppearance,
+  computedTokenReader,
+  withAccountAppearance
+} from "../chunk-DJU6LFEM.js";
+
 // src/react/index.tsx
 import { ClerkProvider, useAuth } from "@clerk/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -21,9 +29,20 @@ async function loadAppUser(authFetch, meUrl) {
   return { status: "signedIn", user: await response.json() };
 }
 
+// src/react/account-control.tsx
+import { Show, SignInButton, UserButton } from "@clerk/react";
+import { jsx, jsxs } from "react/jsx-runtime";
+function AccountControl({ signInLabel = "Sign in", afterSignInUrl, demo }) {
+  if (demo !== void 0) return /* @__PURE__ */ jsx("span", { className: "account-control", children: demo });
+  return /* @__PURE__ */ jsxs("span", { className: "account-control", children: [
+    /* @__PURE__ */ jsx(Show, { when: "signed-out", children: /* @__PURE__ */ jsx(SignInButton, { mode: "modal", forceRedirectUrl: afterSignInUrl, children: /* @__PURE__ */ jsx("button", { type: "button", className: "account-button", children: signInLabel }) }) }),
+    /* @__PURE__ */ jsx(Show, { when: "signed-in", children: /* @__PURE__ */ jsx(UserButton, {}) })
+  ] });
+}
+
 // src/react/index.tsx
-import { SignIn, SignInButton, SignUp, UserButton } from "@clerk/react";
-import { jsx } from "react/jsx-runtime";
+import { SignIn, SignInButton as SignInButton2, SignUp, UserButton as UserButton2 } from "@clerk/react";
+import { jsx as jsx2 } from "react/jsx-runtime";
 var Context = createContext(null);
 function useLoadedUser(authFetch, meUrl, ready, signedIn) {
   const [state, setState] = useState({ status: "loading", user: null });
@@ -53,7 +72,7 @@ function ClerkSide({ meUrl, children }) {
     () => ({ ...state, isDemo: false, authFetch, refresh, signOut: () => signOut() }),
     [state, authFetch, refresh, signOut]
   );
-  return /* @__PURE__ */ jsx(Context.Provider, { value, children });
+  return /* @__PURE__ */ jsx2(Context.Provider, { value, children });
 }
 function DemoSide({
   meUrl,
@@ -75,7 +94,7 @@ function DemoSide({
     }),
     [state, authFetch, refresh, onDemoSignOut]
   );
-  return /* @__PURE__ */ jsx(Context.Provider, { value, children });
+  return /* @__PURE__ */ jsx2(Context.Provider, { value, children });
 }
 function AppAuthProvider({
   publishableKey,
@@ -86,10 +105,10 @@ function AppAuthProvider({
   children
 }) {
   if (mode === "demo") {
-    return /* @__PURE__ */ jsx(DemoSide, { meUrl, onDemoSignOut, children });
+    return /* @__PURE__ */ jsx2(DemoSide, { meUrl, onDemoSignOut, children });
   }
   if (!publishableKey) throw new Error("AppAuthProvider needs publishableKey (VITE_CLERK_PUBLISHABLE_KEY) unless mode is demo");
-  return /* @__PURE__ */ jsx(ClerkProvider, { ...clerkProps, publishableKey, children: /* @__PURE__ */ jsx(ClerkSide, { meUrl, children }) });
+  return /* @__PURE__ */ jsx2(ClerkProvider, { ...clerkProps, appearance: withAccountAppearance(clerkProps?.appearance), publishableKey, children: /* @__PURE__ */ jsx2(ClerkSide, { meUrl, children }) });
 }
 function useAppAuth() {
   const value = useContext(Context);
@@ -97,12 +116,18 @@ function useAppAuth() {
   return value;
 }
 export {
+  ACCOUNT_ELEMENTS,
+  ACCOUNT_TOKENS,
+  AccountControl,
   AppAuthProvider,
   SignIn,
-  SignInButton,
+  SignInButton2 as SignInButton,
   SignUp,
-  UserButton,
+  UserButton2 as UserButton,
+  accountAppearance,
+  computedTokenReader,
   createAuthFetch,
   loadAppUser,
-  useAppAuth
+  useAppAuth,
+  withAccountAppearance
 };

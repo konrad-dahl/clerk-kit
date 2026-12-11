@@ -1,8 +1,12 @@
 import { ClerkProvider, useAuth } from "@clerk/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { withAccountAppearance } from "../account/appearance.js";
 import { createAuthFetch, loadAppUser, type AppAuthState, type FetchLike } from "./app-user.js";
 
 export { createAuthFetch, loadAppUser, type AppAuthState, type FetchLike } from "./app-user.js";
+export { AccountControl, type AccountControlProps } from "./account-control.js";
+export { ACCOUNT_ELEMENTS, ACCOUNT_TOKENS, accountAppearance, computedTokenReader, withAccountAppearance } from "../account/appearance.js";
+export type { AccountAppearance, AccountAppearanceOptions, AccountToken, AccountVariables } from "../account/appearance.js";
 // The components a project signs in with come straight from Clerk; re-exported so one import covers the kit.
 export { SignIn, SignInButton, SignUp, UserButton } from "@clerk/react";
 
@@ -23,7 +27,11 @@ export type ClerkProviderOptions = Omit<ComponentProps<typeof ClerkProvider>, "p
 export interface AppAuthProviderProps {
   /** `import.meta.env.VITE_CLERK_PUBLISHABLE_KEY`. Not needed in demo mode. */
   publishableKey?: string;
-  /** Handed to Clerk's provider unchanged, for instance `{ localization: svSE }` from `@clerk/localizations`. Ignored in demo mode. */
+  /**
+   * Handed to Clerk's provider, for instance `{ localization: svSE }` from `@clerk/localizations`. Ignored in demo mode.
+   * Its `appearance` is laid over the account control's (`accountAppearance()`), so Clerk's panels take the site's
+   * `--account-*` colours without any wiring.
+   */
   clerkProps?: ClerkProviderOptions;
   /** `clerk` (default) or `demo`; pass `import.meta.env.VITE_AUTH_MODE`. */
   mode?: "clerk" | "demo";
@@ -120,7 +128,7 @@ export function AppAuthProvider({
   }
   if (!publishableKey) throw new Error("AppAuthProvider needs publishableKey (VITE_CLERK_PUBLISHABLE_KEY) unless mode is demo");
   return (
-    <ClerkProvider {...clerkProps} publishableKey={publishableKey}>
+    <ClerkProvider {...clerkProps} appearance={withAccountAppearance(clerkProps?.appearance) as ClerkProviderOptions["appearance"]} publishableKey={publishableKey}>
       <ClerkSide meUrl={meUrl}>{children}</ClerkSide>
     </ClerkProvider>
   );
