@@ -69,6 +69,14 @@ describe.each([
   });
 });
 
+describe("the entries", () => {
+  it("keeps functions out of the client entry, which a server component cannot call", async () => {
+    expect(Object.keys(await import("../src/next/account.js"))).toEqual(["AccountControl"]);
+    const framework = await import("../src/account/index.js");
+    expect(Object.keys(framework)).toEqual(expect.arrayContaining(["accountAppearance", "withAccountAppearance", "computedTokenReader", "ACCOUNT_TOKENS", "ACCOUNT_ELEMENTS"]));
+  });
+});
+
 describe("the appearance handed to Clerk", () => {
   it("takes every colour from a token and names the two elements the stylesheet styles", () => {
     const { variables, elements } = accountAppearance();

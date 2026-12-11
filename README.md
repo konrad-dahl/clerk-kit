@@ -11,13 +11,13 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 | `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
 | `@konrad-dahl/clerk-kit/next` | Next.js 15.2 or newer with `@clerk/nextjs` 7: `createClerkAuth`, the proxy (alone, or wrapped around your own middleware), `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
 | `@konrad-dahl/clerk-kit/react` | a Vite or React front end with `@clerk/react` 6: `AppAuthProvider`, `useAppAuth` for the signed-in app user, a fetch that carries the session token | ready |
-| `@konrad-dahl/clerk-kit/next/account` and `account.css` | the account control for Next.js (a client component) and the stylesheet both parts share; see below | ready |
+| `@konrad-dahl/clerk-kit/next/account`, `@konrad-dahl/clerk-kit/account` and `account.css` | the account control for Next.js (a client component), the framework-free appearance helpers, and the stylesheet both parts share; see below | ready |
 | `aspnet/` | an ASP.NET Core 10 API: bearer validation against the instance key set, the same mapping, a health route; a project references its csproj (a git submodule pinned to a tag); see [aspnet/README.md](aspnet/README.md) | ready |
 
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.8.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.8.1
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -101,7 +101,8 @@ In a React front end, `AppAuthProvider` already passes the matching appearance t
 
 ```tsx
 import { ClerkProvider } from "@clerk/nextjs";
-import { AccountControl, withAccountAppearance } from "@konrad-dahl/clerk-kit/next/account";
+import { withAccountAppearance } from "@konrad-dahl/clerk-kit/account";   // callable in a server component
+import { AccountControl } from "@konrad-dahl/clerk-kit/next/account";       // a client component
 
 <ClerkProvider appearance={withAccountAppearance(myAppearance)}>...</ClerkProvider>
 // in the header
@@ -133,4 +134,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.8.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.8.1`); a project pins the tag it uses.

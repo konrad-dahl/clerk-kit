@@ -2,7 +2,7 @@ import * as react from 'react';
 import { ReactNode, ComponentProps } from 'react';
 import { ClerkProvider } from '@clerk/react';
 export { SignIn, SignInButton, SignUp, UserButton } from '@clerk/react';
-export { A as ACCOUNT_ELEMENTS, a as ACCOUNT_TOKENS, b as AccountAppearance, c as AccountAppearanceOptions, d as AccountToken, e as AccountVariables, f as accountAppearance, g as computedTokenReader, w as withAccountAppearance } from '../appearance-LByZbvNi.js';
+export { ACCOUNT_ELEMENTS, ACCOUNT_TOKENS, AccountAppearance, AccountAppearanceOptions, AccountToken, AccountVariables, accountAppearance, computedTokenReader, withAccountAppearance } from '../account/index.js';
 
 /** What a React front end knows about the person using it. `user` is the project's own user, as its API returns it. */
 interface AppAuthState<U> {

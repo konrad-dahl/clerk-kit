@@ -1,11 +1,4 @@
 "use client";
-import {
-  ACCOUNT_ELEMENTS,
-  ACCOUNT_TOKENS,
-  accountAppearance,
-  computedTokenReader,
-  withAccountAppearance
-} from "../chunk-DJU6LFEM.js";
 
 // src/next/account.tsx
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
@@ -18,10 +11,5 @@ function AccountControl({ signInLabel = "Sign in", afterSignInUrl, demo }) {
   ] });
 }
 export {
-  ACCOUNT_ELEMENTS,
-  ACCOUNT_TOKENS,
-  AccountControl,
-  accountAppearance,
-  computedTokenReader,
-  withAccountAppearance
+  AccountControl
 };

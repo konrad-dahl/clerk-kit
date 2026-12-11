@@ -5,6 +5,7 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: {
     "core/index": "src/core/index.ts",
+    "account/index": "src/account/index.ts",
     "next/index": "src/next/index.ts",
     "next/account": "src/next/account.tsx",
     "react/index": "src/react/index.tsx",

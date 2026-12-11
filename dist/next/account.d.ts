@@ -1,6 +1,5 @@
 import * as react from 'react';
 import { ReactNode } from 'react';
-export { A as ACCOUNT_ELEMENTS, a as ACCOUNT_TOKENS, b as AccountAppearance, c as AccountAppearanceOptions, d as AccountToken, e as AccountVariables, f as accountAppearance, g as computedTokenReader, w as withAccountAppearance } from '../appearance-LByZbvNi.js';
 
 interface AccountControlProps {
     /** The signed-out button's text; a prop so each language sets its own. */
@@ -16,8 +15,9 @@ interface AccountControlProps {
 /**
  * The account control (contract section 11) for Next.js: one button signed out, Clerk's avatar menu signed in.
  * Import `@konrad-dahl/clerk-kit/account.css` once and give `ClerkProvider` `appearance={accountAppearance()}`
- * (merged under your own with `withAccountAppearance`). A client component, so it lives in its own entry and
- * the proxy file never pulls it in.
+ * from `@konrad-dahl/clerk-kit/account` (merged under your own with `withAccountAppearance`). This is a client
+ * component in its own entry, so the proxy file never pulls it in; the appearance helpers live in the framework-free
+ * `account` entry because a server component cannot call a function exported from a client module.
  */
 declare function AccountControl({ signInLabel, afterSignInUrl, demo }: AccountControlProps): react.JSX.Element;
 
