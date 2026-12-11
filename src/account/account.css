@@ -1,0 +1,111 @@
+/* The account control's own pixels, shared by every site that signs in with Clerk.
+   A site sets colours only, as custom properties on :root. Layout, sizes, radius, the menu
+   and the icons stay fixed so the control reads the same on every site. The seven tokens:
+
+     --account-accent        fill of the sign-in button and ring of the avatar
+     --account-accent-text   text on the accent fill
+     --account-surface       the ground the avatar sits on (the header's own background)
+     --account-text          text and icons of Clerk's panels
+     --account-text-muted    secondary text of Clerk's panels
+     --account-border        hairlines of Clerk's panels
+     --account-danger        destructive actions in Clerk's panels
+
+   Every token has a neutral default, so a site that sets none still gets a working control. */
+
+.account-control {
+  --_accent: var(--account-accent, #2f6fed);
+  --_accent-text: var(--account-accent-text, #ffffff);
+  --_surface: var(--account-surface, #ffffff);
+  --_text: var(--account-text, #15171a);
+  --_ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font: inherit;
+}
+
+/* Signed out: one button. Clerk's modal carries the sign-up link. */
+.account-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--_accent);
+  border-radius: 8px;
+  background: var(--_accent);
+  color: var(--_accent-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 120ms var(--_ease-out);
+}
+
+/* The visible control stays 32 px; the hit area reaches 44 px. */
+.account-button::after,
+.account-avatar::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-button:hover {
+    background: color-mix(in srgb, var(--_accent) 86%, var(--_accent-text));
+    border-color: color-mix(in srgb, var(--_accent) 86%, var(--_accent-text));
+  }
+}
+
+.account-button:active {
+  transform: scale(0.97);
+}
+
+.account-button:focus-visible,
+.account-avatar:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
+}
+
+/* Signed in: a round avatar with a ring in the accent. Clerk's UserButton renders inside it. */
+.account-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--_accent);
+  border-radius: 50%;
+  background: var(--_surface);
+  color: var(--_text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-button:active {
+    transform: none;
+  }
+}
