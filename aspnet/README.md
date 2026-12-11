@@ -1,6 +1,6 @@
 # clerk-kit for ASP.NET Core
 
-The ASP.NET Core 8 half of clerk-kit. It does what [the auth contract](../docs/CONTRACT.md) says and nothing else: a request arrives with a Clerk session token, the token is verified, and the project gets its own user row back. The TypeScript parts in this repository follow the same contract and run against the same vectors, so a Next.js site and an ASP.NET API sign people in the same way.
+The ASP.NET Core 10 half of clerk-kit. It does what [the auth contract](../docs/CONTRACT.md) says and nothing else: a request arrives with a Clerk session token, the token is verified, and the project gets its own user row back. The TypeScript parts in this repository follow the same contract and run against the same vectors, so a Next.js site and an ASP.NET API sign people in the same way.
 
 Namespace `KonradDahl.ClerkKit.AspNet`. The kit never touches a database. The project writes a small store over its own users and the kit calls it.
 
@@ -133,7 +133,7 @@ A test that needs a fixed key set, a fake Clerk profile or a fixed clock registe
 
 ## Run the tests
 
-The .NET 8 SDK is needed.
+The .NET 10 SDK is needed.
 
 ```
 cd aspnet

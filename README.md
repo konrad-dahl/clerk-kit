@@ -11,7 +11,7 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 | `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
 | `@konrad-dahl/clerk-kit/next` | Next.js 15.2 or newer with `@clerk/nextjs` 7: `createClerkAuth`, the proxy (alone, or wrapped around your own middleware), `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
 | `@konrad-dahl/clerk-kit/react` | a Vite or React front end with `@clerk/react` 6: `AppAuthProvider`, `useAppAuth` for the signed-in app user, a fetch that carries the session token | ready |
-| `aspnet/` | an ASP.NET Core 8 API: bearer validation against the instance key set, the same mapping, a health route; a project references its csproj (a git submodule pinned to a tag); see [aspnet/README.md](aspnet/README.md) | ready |
+| `aspnet/` | an ASP.NET Core 10 API: bearer validation against the instance key set, the same mapping, a health route; a project references its csproj (a git submodule pinned to a tag); see [aspnet/README.md](aspnet/README.md) | ready |
 
 ## Use it in a Next.js project
 
