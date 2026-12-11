@@ -19,7 +19,7 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.10.0
+pnpm add github:konrad-dahl/clerk-kit#v0.10.0
 ```
 
 Write the store over your user table, then create the auth object once:
