@@ -1,6 +1,6 @@
 {
   "name": "@konrad-dahl/clerk-kit",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "One way to sign in with Clerk across several projects.",
   "type": "module",
   "files": [

@@ -16,7 +16,7 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.6.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.7.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -102,4 +102,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.6.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.7.0`); a project pins the tag it uses.
