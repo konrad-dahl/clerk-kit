@@ -7,6 +7,7 @@ export default defineConfig({
     "core/index": "src/core/index.ts",
     "account/index": "src/account/index.ts",
     "localization/index": "src/localization/index.ts",
+    "node/index": "src/node/index.ts",
     "next/index": "src/next/index.ts",
     "next/account": "src/next/account.tsx",
     "react/index": "src/react/index.tsx",

@@ -41,6 +41,10 @@ declare class AuthError extends Error {
     readonly code: AuthErrorCode;
     constructor(code: AuthErrorCode, message?: string);
 }
+/** The demo login (contract section 6): turns a request into one of the project's demo users. */
+interface DemoIdentity<U> {
+    resolve(headers: Headers): Promise<U | null>;
+}
 
 type Env = Record<string, string | undefined>;
 interface ClerkConfig {
@@ -119,4 +123,4 @@ interface DeleteClerkUserOptions {
 declare function deleteClerkUser(clerkId: string, options: DeleteClerkUserOptions): Promise<void>;
 
 export { AuthError, authMode, azpAllowed, clerkReachable, deleteClerkUser, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken };
-export type { AppUserStore, AuthErrorCode, AuthMode, ClerkConfig, ClerkProfile, DeleteClerkUserOptions, NewAppUser, Reachability, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via };
+export type { AppUserStore, AuthErrorCode, AuthMode, ClerkConfig, ClerkProfile, DeleteClerkUserOptions, DemoIdentity, NewAppUser, Reachability, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via };

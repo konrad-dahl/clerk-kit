@@ -11,6 +11,7 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 | `@konrad-dahl/clerk-kit/core` | any TypeScript runtime: token verification (RS256 against the instance key set, issuer, `azp`, expiry), configuration, the mapping from a Clerk user to an app user, the reachability check | ready |
 | `@konrad-dahl/clerk-kit/next` | Next.js 15.2 or newer with `@clerk/nextjs` 7: `createClerkAuth`, the proxy (alone, or wrapped around your own middleware), `validateAuthConfig` for `instrumentation.ts`, the health check | ready |
 | `@konrad-dahl/clerk-kit/react` | a Vite or React front end with `@clerk/react` 6: `AppAuthProvider`, `useAppAuth` for the signed-in app user, a fetch that carries the session token | ready |
+| `@konrad-dahl/clerk-kit/node` | a plain Node API with no framework: `createNodeAuth` turns a request's headers into your app user, with the deletion of the Clerk user and the health check; see "Use it in a plain Node API" | ready |
 | `@konrad-dahl/clerk-kit/localization` | `withSwedishGaps`: Clerk's Swedish package with the strings it leaves in English filled in; see "Language of Clerk's widgets" | ready |
 | `@konrad-dahl/clerk-kit/next/account`, `@konrad-dahl/clerk-kit/account` and `account.css` | the account control for Next.js (a client component), the framework-free appearance helpers, and the stylesheet both parts share; see below | ready |
 | `aspnet/` | an ASP.NET Core 10 API: bearer validation against the instance key set, the same mapping, a health route; a project references its csproj (a git submodule pinned to a tag); see [aspnet/README.md](aspnet/README.md) | ready |
@@ -18,7 +19,7 @@ The behaviour is written down once in [docs/CONTRACT.md](docs/CONTRACT.md). Ever
 ## Use it in a Next.js project
 
 ```bash
-pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.9.0
+pnpm add git+ssh://git@github.com/konrad-dahl/clerk-kit.git#v0.10.0
 ```
 
 Write the store over your user table, then create the auth object once:
@@ -61,6 +62,25 @@ In a route or a page, `await appAuth.getAppUser()` returns your user or `null`, 
 `deleteClerkUser(clerkId, { secretKey })` (exported from `core` and `next`) deletes the Clerk user when a person deletes their account: success when the user is gone, `AuthError("unavailable")` otherwise (contract section 10). Call it where your account deletion runs, after the app's own data is removed, and report a failure to the caller.
 
 A person who already has an account, and signs in with Clerk for the first time with the same verified email address, keeps that account: the store's `linkClerkId` stores the Clerk id on the existing row. An unverified address never links or creates anything.
+
+## Use it in a plain Node API
+
+For a server with no framework (`node:http`, Express, Fastify): the same behaviour `createClerkAuth` gives a Next.js project, from the request's headers.
+
+```ts
+import { createNodeAuth, AuthError } from "@konrad-dahl/clerk-kit/node";
+
+const auth = createNodeAuth<User>({ store, demo }); // reads the configuration now: a missing key stops the process at start
+
+// per request: Node's req.headers, or a Fetch Headers
+const user = await auth.authenticate(req.headers);   // your user, or null for an anonymous or refused request
+// AuthError("unavailable") means Clerk is out of reach: answer 503 and never 401, or a person is signed out by an outage
+
+await auth.deleteIdentity(user.clerkId);              // after your own data is removed (contract section 10)
+await auth.health();                                  // { ok, ms, mode }: expose it where you watch your services
+```
+
+`store` is the same `AppUserStore` as in the Next.js part, over your user table. The token comes from `Authorization: Bearer` or the `__session` cookie, Bearer first (contract section 1); `bearerToken`, `cookieValue` and `toHeaders` are exported for a route that needs them. `demo` is the project's demo login (contract section 6): it receives the request's headers as a Fetch `Headers` and answers one of its demo users, and `AUTH_MODE=demo` never calls Clerk. `log(event, data)` receives a code and no token or personal data when a sign-in is refused. `fetch`, `keys` and `now` replace the network, the key set and the clock in tests.
 
 ## Use it in a React front end
 
@@ -149,4 +169,4 @@ npm run typecheck
 npm run build       # writes dist/, which is committed so a tag installs without a build step
 ```
 
-A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.9.0`); a project pins the tag it uses.
+A new rule goes into `docs/CONTRACT.md` together with a new vector. Releases are tags (`v0.10.0`); a project pins the tag it uses.

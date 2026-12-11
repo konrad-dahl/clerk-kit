@@ -1,13 +1,9 @@
 import { NextMiddleware } from 'next/server';
-import { ClerkConfig, Reachability, AppUserStore } from '../core/index.js';
+import { ClerkConfig, Reachability, AppUserStore, DemoIdentity } from '../core/index.js';
 export { AuthError, AuthErrorCode, AuthMode, ClerkProfile, DeleteClerkUserOptions, NewAppUser, RefusedReason, Resolution, VerifiedSession, VerifyErrorCode, VerifyOptions, Via, authMode, azpAllowed, clerkReachable, deleteClerkUser, frontendApiFromPublishableKey, localKeys, readConfig, remoteKeys, resolveAppUser, verifySessionToken } from '../core/index.js';
 import 'jose';
 
 type Env = Record<string, string | undefined>;
-/** The demo login: turns a request into one of the project's demo users. */
-interface DemoIdentity<U> {
-    resolve(headers: Headers): Promise<U | null>;
-}
 interface ClerkAuthOptions<U> {
     store: AppUserStore<U>;
     /** Used when AUTH_MODE=demo. Without it demo mode has no users. */
@@ -52,5 +48,5 @@ declare function createClerkProxy(options?: {
 declare function validateAuthConfig(env?: Env): ClerkConfig;
 declare function createClerkAuth<U>(options: ClerkAuthOptions<U>): ClerkAuth<U>;
 
-export { AppUserStore, ClerkConfig, Reachability, createClerkAuth, createClerkProxy, validateAuthConfig };
-export type { ClerkAuth, ClerkAuthOptions, ClerkProxy, DemoIdentity };
+export { AppUserStore, ClerkConfig, DemoIdentity, Reachability, createClerkAuth, createClerkProxy, validateAuthConfig };
+export type { ClerkAuth, ClerkAuthOptions, ClerkProxy };

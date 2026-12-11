@@ -9,17 +9,13 @@ import {
   type AppUserStore,
   type ClerkConfig,
   type ClerkProfile,
+  type DemoIdentity,
   type Reachability,
 } from "../core/index.js";
 
 export * from "../core/index.js";
 
 type Env = Record<string, string | undefined>;
-
-/** The demo login: turns a request into one of the project's demo users. */
-export interface DemoIdentity<U> {
-  resolve(headers: Headers): Promise<U | null>;
-}
 
 export interface ClerkAuthOptions<U> {
   store: AppUserStore<U>;

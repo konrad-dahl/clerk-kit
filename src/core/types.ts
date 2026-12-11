@@ -54,3 +54,8 @@ export class AuthError extends Error {
     this.code = code;
   }
 }
+
+/** The demo login (contract section 6): turns a request into one of the project's demo users. */
+export interface DemoIdentity<U> {
+  resolve(headers: Headers): Promise<U | null>;
+}

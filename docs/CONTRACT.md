@@ -1,6 +1,6 @@
 # Auth contract
 
-Version 1. Every project that signs people in with Clerk meets this contract, whatever runtime it is written in. The implementations in this repository (`core`, `next`, `react`, `aspnet`) are tested against the same vectors in `contract/`, so two runtimes that pass them behave the same way.
+Version 1. Every project that signs people in with Clerk meets this contract, whatever runtime it is written in. The implementations in this repository (`core`, `node`, `next`, `react`, `aspnet`) are tested against the same vectors in `contract/`, so two runtimes that pass them behave the same way.
 
 ## Terms
 
