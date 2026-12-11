@@ -134,6 +134,13 @@ describe("the stylesheet", () => {
     for (const name of used) expect(defaults).toContain(name);
   });
 
+  it("resets the size a site's own button rule may set, under a selector that outranks it", () => {
+    const rule = css.match(/\.account-control \.account-button \{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toMatch(/min-height:\s*0/);
+    expect(rule).toMatch(/height:\s*32px/);
+    expect(css).toContain(".account-control .account-button:hover");
+  });
+
   it("styles the class names the appearance gives Clerk's elements", () => {
     for (const className of Object.values(ACCOUNT_ELEMENTS)) expect(css).toContain(`.${className}`);
     expect(css).toContain(".account-button");

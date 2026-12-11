@@ -31,14 +31,19 @@
   font: inherit;
 }
 
-/* Signed out: one button. Clerk's modal carries the sign-up link. */
-.account-button {
+/* Signed out: one button. Clerk's modal carries the sign-up link.
+   The selectors sit under .account-control and reset what a site's own `button` rules may set (a touch-size
+   min-height, padding, a pill radius, hover and active fills), so the button is the same 32 px on every site. */
+.account-control .account-button {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   height: 32px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
   padding: 0 14px;
   border: 1px solid var(--account-accent);
   border-radius: 8px;
@@ -48,7 +53,10 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
   white-space: nowrap;
+  box-shadow: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -58,13 +66,14 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .account-button:hover {
+  .account-control .account-button:hover {
     background: color-mix(in srgb, var(--account-accent) 86%, var(--account-accent-text));
     border-color: color-mix(in srgb, var(--account-accent) 86%, var(--account-accent-text));
   }
 }
 
-.account-button:active {
+.account-control .account-button:active {
+  background: var(--account-accent);
   transform: scale(0.97);
 }
 
@@ -111,14 +120,14 @@
   inset: -6px;
 }
 
-.account-button:focus-visible,
+.account-control .account-button:focus-visible,
 .account-trigger.account-trigger:focus-visible {
   outline: 2px solid var(--account-accent);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-button:active {
+  .account-control .account-button:active {
     transform: none;
   }
 }
